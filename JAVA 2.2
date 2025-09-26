@@ -1,0 +1,133 @@
+import java.io.*;
+import java.util.*;
+
+class Student implements Serializable {
+    private int id;
+    private String name;
+    private double marks;
+    public Student(int id, String name, double marks) {
+        this.id = id;
+        this.name = name;
+        this.marks = marks;
+    }
+    public void display() {
+        System.out.println("ID: " + id + ", Name: " + name + ", Marks: " + marks);
+    }
+}
+
+class Employee implements Serializable {
+    private int id;
+    private String name;
+    private double salary;
+    public Employee(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+    public void display() {
+        System.out.println("ID: " + id + ", Name: " + name + ", Salary: " + salary);
+    }
+}
+
+public class Main {
+    static final String EMP_FILE = "employees.dat";
+    static final String STU_FILE = "student.ser";
+
+    public static void sumAutoUnbox() {
+        Integer n1 = 10, n2 = 20, n3 = 30;
+        int sum = n1 + n2 + n3;
+        System.out.println("Sum of Integers = " + sum);
+    }
+
+    public static void serializeStudent() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(STU_FILE))) {
+            Student s = new Student(101, "Vikash", 87.5);
+            oos.writeObject(s);
+            System.out.println("Student serialized");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void deserializeStudent() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(STU_FILE))) {
+            Student s = (Student) ois.readObject();
+            System.out.println("Deserialized Student:");
+            s.display();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void addEmployee(Employee emp) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(EMP_FILE, true)) {
+            @Override
+            protected void writeStreamHeader() throws IOException {
+                reset();
+            }
+        }) {
+            oos.writeObject(emp);
+            System.out.println("Employee added");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void viewEmployees() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(EMP_FILE))) {
+            while (true) {
+                Employee emp = (Employee) ois.readObject();
+                emp.display();
+            }
+        } catch (EOFException e) {
+        } catch (Exception e) {
+            System.out.println("No employees found");
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+        do {
+            System.out.println("\n=== Main Menu ===");
+            System.out.println("1. Part A: Sum using Autoboxing/Unboxing");
+            System.out.println("2. Part B: Serialize Student");
+            System.out.println("3. Part B: Deserialize Student");
+            System.out.println("4. Part C: Add Employee");
+            System.out.println("5. Part C: View Employees");
+            System.out.println("6. Exit");
+            System.out.print("Enter choice: ");
+            choice = sc.nextInt();
+            switch (choice) {
+                case 1:
+                    sumAutoUnbox();
+                    break;
+                case 2:
+                    serializeStudent();
+                    break;
+                case 3:
+                    deserializeStudent();
+                    break;
+                case 4:
+                    System.out.print("Enter ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Salary: ");
+                    double salary = sc.nextDouble();
+                    addEmployee(new Employee(id, name, salary));
+                    break;
+                case 5:
+                    viewEmployees();
+                    break;
+                case 6:
+                    System.out.println("Exiting...");
+                    break;
+                default:
+                    System.out.println("Invalid choice");
+            }
+        } while (choice != 6);
+        sc.close();
+    }
+}
